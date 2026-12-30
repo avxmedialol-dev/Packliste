@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<meta name="description" content="Deine flexible Reise-Packliste – mehrere Reisen, Kategorien und Vorlagen, offline nutzbar.">
+<link rel="manifest" href="manifest.json">
+<title>Packly – Reise-Packlisten</title>
+<style>
+:root{--ink:#172b4d;--muted:#69778d;--line:#e4e9f0;--paper:#f5f7fb;--card:#fff;--accent:#4d72d8;--accent2:#eaf0ff;--green:#19856b;--red:#c94c58;--shadow:0 10px 30px #172b4d0d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:white;font-weight:650}button.secondary{background:#edf1f7;color:var(--ink)}button.ghost{background:transparent;color:var(--muted);padding:8px}button.danger{background:#fff0f1;color:var(--red)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9db4ff;outline-offset:2px}
+header{background:linear-gradient(135deg,#172b4d,#294b7b);color:white;padding:22px max(18px,calc((100vw - 1050px)/2));padding-bottom:26px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;font-size:23px;letter-spacing:-.7px}.brand span{color:#a9c1ff}.sub{color:#d5e0f3;font-size:13px;margin-top:3px}
+main{max-width:1050px;margin:-12px auto 50px;padding:0 16px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar input,.toolbar select,.field{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 12px;color:var(--ink);min-width:0}.toolbar input{flex:1;min-width:160px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}.stats{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:15px 0 8px}.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden}.progress>div{height:100%;background:var(--green);width:0;transition:width .2s}
+.listgrid{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.listtab{white-space:nowrap;background:#edf1f7;color:var(--ink);border:1px solid transparent}.listtab.active{background:var(--accent2);color:#3157b7;border-color:#cddaff}.listtab small{opacity:.7;margin-left:5px}
+.category{margin-top:17px}.cathead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.cathead h3{font-size:14px;margin:0}.items{display:grid;gap:7px}.item{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:white}.item input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);flex:none}.item .iname{flex:1;min-width:0;overflow-wrap:anywhere}.item.done .iname{text-decoration:line-through;color:#9aa4b3}.qty{font-size:12px;color:var(--muted);white-space:nowrap}.item .remove{background:transparent;color:#9aa4b3;padding:4px 7px}.empty{text-align:center;padding:35px 10px;color:var(--muted)}
+.modalback{position:fixed;inset:0;background:#101b2c88;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modalback.show{display:flex}.modal{width:min(480px,100%);background:white;border-radius:18px;padding:20px;box-shadow:0 20px 70px #0003}.modal h2{font-size:19px}.formrow{display:grid;gap:6px;margin:12px 0}.formrow label{font-size:13px;font-weight:700}.formrow input,.formrow select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172b4d;color:white;padding:10px 15px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}.toast.show{opacity:1}.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(min-width:700px){.two{display:grid;grid-template-columns:1fr 300px;gap:15px}.side{position:sticky;top:15px;align-self:start}}
+@media(max-width:520px){header{padding:18px}.panel{padding:14px}.top .install{font-size:12px;padding:9px}.stats{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">✈ Pack<span>ly</span></div><div class="sub">Weniger vergessen. Entspannter reisen.</div></div><button id="installBtn" class="install" hidden>App installieren</button></div></header>
+<main>
+<section class="panel">
+ <div class="toolbar"><div style="flex:1"><h1 id="tripTitle">Meine Reise</h1><div class="muted small" id="tripMeta">Deine Packliste auf einen Blick</div></div><button id="newListBtn">＋ Neue Liste</button></div>
+ <div class="listgrid" id="listTabs"></div>
+ <div class="toolbar"><input id="search" placeholder="🔎 Liste durchsuchen …" aria-label="Liste durchsuchen"><button class="secondary" id="templateBtn">Vorlage</button><button class="secondary" id="shareBtn">Export</button><button class="secondary" id="importBtn">Import</button><input id="importFile" type="file" accept="application/json" hidden></div>
+ <div class="stats"><div><strong id="countText">0 von 0 erledigt</strong><div class="muted small" id="percentText">0 % gepackt</div></div><div class="toolbar"><button class="secondary" id="renameBtn">Umbenennen</button><button class="danger" id="deleteListBtn">Liste löschen</button></div></div>
+ <div class="progress"><div id="progressBar"></div></div>
+</section>
+<div class="two">
+<section class="panel"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Packliste</h2><button id="addBtn">＋ Eintrag</button></div><div id="listContent"></div></section>
+<aside class="side">
+ <section class="panel"><h2>Reise-Tools</h2>
+  <div class="formrow"><label for="tripDate">Abreisedatum</label><input id="tripDate" type="date"></div>
+  <div class="formrow"><label for="tripType">Reiseart</label><select id="tripType"><option>Urlaub</option><option>Städtetrip</option><option>Geschäftsreise</option><option>Camping</option><option>Strandurlaub</option><option>Wochenende</option><option>Sonstiges</option></select></div>
+  <div class="toolbar"><button class="secondary" id="clearDoneBtn">Erledigte ausblenden</button><button class="secondary" id="resetBtn">Häkchen zurücksetzen</button></div>
+ </section>
+ <section class="panel"><h2>Praktische Extras</h2><div class="muted small">• Mehrere Reisen separat speichern<br>• Kategorien und eigene Einträge<br>• Packfortschritt je Reise<br>• Vorlagen für typische Reisen<br>• JSON-Backup zum Übertragen<br>• Offline nutzbar nach dem ersten Laden</div></section>
+</aside>
+</div>
+<div class="footer">Packly speichert deine Listen lokal in diesem Browser. Exportiere regelmäßig ein Backup.</div>
+</main>
+<div class="modalback" id="modalBack"><div class="modal"><h2 id="modalTitle">Eintrag hinzufügen</h2><div id="modalBody"></div><div class="modalactions"><button class="secondary" id="cancelModal">Abbrechen</button><button id="saveModal">Speichern</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='packly-data-v1';
+const defaults=[
+ {name:'Kleidung',items:['T-Shirts','Hosen','Unterwäsche','Socken','Schlafanzug','Pullover / Jacke','Schuhe','Badebekleidung']},
+ {name:'Kulturbeutel',items:['Zahnbürste','Zahnpasta','Shampoo','Duschgel','Deo','Haarbürste','Sonnencreme','Medikamente']},
+ {name:'Dokumente & Geld',items:['Personalausweis / Reisepass','Tickets / Buchungen','Führerschein','Kreditkarte','Bargeld','Versicherungskarte']},
+ {name:'Technik',items:['Handy','Ladekabel','Powerbank','Kopfhörer','Steckdosenadapter']},
+ {name:'Sonstiges',items:['Sonnenbrille','Reiseapotheke','Trinkflasche','Reiselektüre','Schlüssel']}
+];
+const makeItems=()=>defaults.map(c=>({name:c.name,items:c.items.map(n=>({id:uid(),name:n,done:false,qty:''}))}));
+function uid(){return Math.random().toString(36).slice(2,10)}
+function fresh(name='Meine Reise'){return{id:uid(),name,date:'',type:'Urlaub',categories:makeItems()}}
+let data=load(), active=data.active||data.lists[0].id, hideDone=false, deferredPrompt=null;
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&x.lists?.length)return x}catch(e){}let l=fresh();return{lists:[l],active:l.id}}
+function save(){data.active=active;localStorage.setItem(KEY,JSON.stringify(data))}
+function current(){return data.lists.find(x=>x.id===active)||data.lists[0]}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function allItems(l=current()){return l.categories.flatMap(c=>c.items)}
+function render(){
+ const l=current();document.getElementById('tripTitle').textContent=l.name;document.getElementById('tripMeta').textContent=(l.type||'Reise')+(l.date?' · Abreise '+new Date(l.date+'T12:00:00').toLocaleDateString('de-DE'):'');
+ document.getElementById('tripDate').value=l.date||'';document.getElementById('tripType').value=l.type||'Urlaub';
+ document.getElementById('listTabs').innerHTML=data.lists.map(x=>`<button class="listtab ${x.id===active?'active':''}" data-id="${x.id}">${esc(x.name)} <small>${allItems(x).filter(i=>i.done).length}/${allItems(x).length}</small></button>`).join('');
+ document.querySelectorAll('.listtab').forEach(b=>b.onclick=()=>{active=b.dataset.id;save();render()});
+ const items=allItems(l),done=items.filter(i=>i.done).length,pct=items.length?Math.round(done/items.length*100):0;
+ document.getElementById('countText').textContent=`${done} von ${items.length} erledigt`;document.getElementById('percentText').textContent=pct+' % gepackt';document.getElementById('progressBar').style.width=pct+'%';
+ const q=document.getElementById('search').value.toLowerCase();let html='';
+ l.categories.forEach((c,ci)=>{let filtered=c.items.filter(i=>i.name.toLowerCase().includes(q)&&(!hideDone||!i.done));if(!filtered.length)return;
+ html+=`<div class="category"><div class="cathead"><h3>${esc(c.name)} <span class="muted">(${c.items.filter(i=>i.done).length}/${c.items.length})</span></h3><button class="ghost small" data-addcat="${ci}">＋ Hinzufügen</button></div><div class="items">${filtered.map(i=>`<div class="item ${i.done?'done':''}"><input type="checkbox" data-check="${i.id}" ${i.done?'checked':''} aria-label="${esc(i.name)} erledigt"><span class="iname">${esc(i.name)}</span>${i.qty?`<span class="qty">${esc(i.qty)}</span>`:''}<button class="remove" data-remove="${i.id}" title="Eintrag löschen" aria-label="Eintrag löschen">✕</button></div>`).join('')}</div></div>`});
+ document.getElementById('listContent').innerHTML=html||'<div class="empty">Keine passenden Einträge. Füge etwas hinzu oder ändere die Suche.</div>';
+ document.querySelectorAll('[data-check]').forEach(e=>e.onchange=()=>{let i=allItems().find(x=>x.id===e.dataset.check);i.done=e.checked;save();render()});
+ document.querySelectorAll('[data-remove]').forEach(e=>e.onclick=()=>{l.categories.forEach(c=>c.items=c.items.filter(i=>i.id!==e.dataset.remove));save();render()});
+ document.querySelectorAll('[data-addcat]').forEach(e=>e.onclick=()=>openItem(Number(e.dataset.addcat)));
+}
+let modalAction=null;
+function modal(title,body,action){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;modalAction=action;document.getElementById('modalBack').classList.add('show')}
+function closeModal(){document.getElementById('modalBack').classList.remove('show')}
+function openItem(catIndex=null){let l=current();let opts=l.categories.map((c,i)=>`<option value="${i}" ${i===catIndex?'selected':''}>${esc(c.name)}</option>`).join('');modal('Eintrag hinzufügen',`<div class="formrow"><label>Name</label><input id="itemName" class="field" placeholder="z. B. Reisepass" autofocus></div><div class="formrow"><label>Kategorie</label><select id="itemCat">${opts}<option value="new">＋ Neue Kategorie</option></select></div><div class="formrow"><label>Menge / Notiz (optional)</label><input id="itemQty" placeholder="z. B. 2 Stück"></div>`,()=>{let name=document.getElementById('itemName').value.trim(),v=document.getElementById('itemCat').value;if(!name)return toast('Bitte einen Namen eingeben');if(v==='new'){let cat=prompt('Name der neuen Kategorie?');if(!cat?.trim())return;l.categories.push({name:cat.trim(),items:[]});v=l.categories.length-1}l.categories[Number(v)].items.push({id:uid(),name,qty:document.getElementById('itemQty').value.trim(),done:false});save();closeModal();render()})}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+document.getElementById('newListBtn').onclick=()=>modal('Neue Packliste',`<div class="formrow"><label>Name der Reise</label><input id="newName" placeholder="z. B. Sommerurlaub Italien"></div><div class="formrow"><label>Start mit</label><select id="newBase"><option value="standard">Standard-Packliste</option><option value="empty">Leere Liste</option></select></div>`,()=>{let name=document.getElementById('newName').value.trim()||'Neue Reise',l=fresh(name);if(document.getElementById('newBase').value==='empty')l.categories=[];data.lists.push(l);active=l.id;save();closeModal();render()});
+document.getElementById('addBtn').onclick=()=>openItem();
+document.getElementById('renameBtn').onclick=()=>modal('Liste umbenennen',`<div class="formrow"><label>Neuer Name</label><input id="renameValue" value="${esc(current().name)}"></div>`,()=>{let v=document.getElementById('renameValue').value.trim();if(v)current().name=v;save();closeModal();render()});
+document.getElementById('deleteListBtn').onclick=()=>{if(data.lists.length===1)return toast('Mindestens eine Liste muss bleiben');if(!confirm('Diese Packliste wirklich löschen?'))return;data.lists=data.lists.filter(l=>l.id!==active);active=data.lists[0].id;save();render()};
+document.getElementById('tripDate').onchange=e=>{current().date=e.target.value;save();render()};
+document.getElementById('tripType').onchange=e=>{current().type=e.target.value;save();render()};
+document.getElementById('search').oninput=render;
+document.getElementById('clearDoneBtn').onclick=()=>{hideDone=!hideDone;document.getElementById('clearDoneBtn').textContent=hideDone?'Erledigte anzeigen':'Erledigte ausblenden';render()};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Alle Häkchen in dieser Liste zurücksetzen?')){allItems().forEach(i=>i.done=false);save();render()}};
+document.getElementById('templateBtn').onclick=()=>modal('Packlisten-Vorlage',`<p class="muted small">Füge eine weitere Kategorie-Vorlage zu dieser Reise hinzu.</p><div class="formrow"><label>Vorlage auswählen</label><select id="templateChoice"><option value="weekend">Wochenendtrip</option><option value="beach">Strandurlaub</option><option value="business">Geschäftsreise</option><option value="camping">Camping</option></select></div>`,()=>{let sets={weekend:{'Wochenendtrip':['Outfit für jeden Tag','Wechselkleidung','Schlafsachen','Ladegerät','Buch']},beach:{'Strand':['Badehose / Bikini','Strandtuch','Sonnencreme','Sonnenhut','Flip-Flops','Strandtasche']},business:{'Business':['Laptop','Laptop-Ladegerät','Arbeitsunterlagen','Business-Outfit','Visitenkarten']},camping:{'Camping':['Zelt','Schlafsack','Isomatte','Stirnlampe','Campingkocher','Taschenmesser','Regenjacke']}};Object.entries(sets[document.getElementById('templateChoice').value]).forEach(([name,arr])=>current().categories.push({name,items:arr.map(n=>({id:uid(),name:n,done:false,qty:''}))}));save();closeModal();render();toast('Vorlage hinzugefügt')});
+document.getElementById('shareBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='packly-backup.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exportiert')};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.lists)||!x.lists.length)throw Error();if(confirm('Import ersetzt deine aktuell gespeicherten Listen. Fortfahren?')){data=x;active=x.active||x.lists[0].id;save();render();toast('Backup importiert')}}catch(err){toast('Datei ist kein gültiges Packly-Backup')}e.target.value=''};
+document.getElementById('cancelModal').onclick=closeModal;document.getElementById('saveModal').onclick=()=>modalAction?.();document.getElementById('modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').hidden=false});
+document.getElementById('installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').hidden=true};
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
